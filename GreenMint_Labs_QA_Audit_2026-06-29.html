@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GreenMint Labs — End-to-End QA Audit</title>
+  <meta name="description" content="Leadership-ready QA, UX, conversion, accessibility, technical, and trust audit of greenmintlabs.com, conducted June 29, 2026.">
+  <style>
+    :root {
+      --black: #000;
+      --surface: #0b0b0d;
+      --surface-2: #171719;
+      --light: #f5f5f7;
+      --white: #fff;
+      --ink: #1d1d1f;
+      --muted: rgba(255,255,255,.64);
+      --muted-dark: rgba(0,0,0,.58);
+      --blue: #0071e3;
+      --blue-bright: #2997ff;
+      --line: rgba(255,255,255,.12);
+      --line-dark: rgba(0,0,0,.12);
+      --shadow: rgba(0,0,0,.22) 3px 5px 30px;
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--black);
+      color: var(--white);
+      font-family: "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.47;
+      letter-spacing: -.374px;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .wrap { width: min(calc(100% - 40px), var(--max)); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--blue-bright);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.33;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: "SF Pro Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      letter-spacing: -.02em;
+    }
+    h1 { font-size: clamp(46px, 7vw, 76px); line-height: 1.04; font-weight: 600; }
+    h2 { font-size: clamp(34px, 5vw, 52px); line-height: 1.08; font-weight: 600; }
+    h3 { font-size: 28px; line-height: 1.14; font-weight: 600; }
+    h4 { font-size: 21px; line-height: 1.19; font-weight: 600; }
+    p { margin: 0; }
+    .lede { max-width: 780px; color: var(--muted); font-size: 21px; line-height: 1.4; }
+    .dark-text .lede { color: var(--muted-dark); }
+
+    .topbar {
+      position: sticky;
+      z-index: 30;
+      top: 0;
+      background: rgba(0,0,0,.78);
+      backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .topbar-inner { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { font-size: 14px; font-weight: 600; text-decoration: none; }
+    .nav { display: flex; flex-wrap: wrap; gap: 22px; }
+    .nav a { color: rgba(255,255,255,.74); font-size: 12px; text-decoration: none; }
+    .nav a:hover { color: var(--white); }
+
+    .hero { min-height: 92vh; display: grid; align-items: center; padding: 110px 0 96px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0,1.35fr) minmax(260px,.65fr); gap: 64px; align-items: end; }
+    .hero h1 { max-width: 870px; }
+    .hero .lede { margin-top: 28px; }
+    .hero-meta { display: grid; gap: 12px; }
+    .meta-row { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .meta-row span:first-child { color: var(--muted); }
+    .meta-row strong { text-align: right; font-size: 15px; }
+
+    .score-section { padding: 110px 0; background: var(--light); color: var(--ink); }
+    .score-layout { display: grid; grid-template-columns: 320px 1fr; gap: 70px; align-items: start; }
+    .score-ring {
+      width: 280px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(var(--blue) 0 48%, rgba(0,0,0,.08) 48% 100%);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .score-ring::after { content: ""; position: absolute; inset: 18px; background: var(--light); border-radius: 50%; }
+    .score-value { z-index: 1; text-align: center; }
+    .score-value b { display: block; font: 600 72px/1 "SF Pro Display", sans-serif; letter-spacing: -.05em; }
+    .score-value span { color: var(--muted-dark); font-size: 14px; }
+    .score-copy h2 { max-width: 720px; }
+    .score-copy .lede { margin-top: 24px; }
+    .score-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; margin-top: 42px; }
+    .score-card { min-height: 128px; padding: 18px; background: var(--white); border-radius: 8px; }
+    .score-card b { display: block; font: 600 32px/1.05 "SF Pro Display", sans-serif; }
+    .score-card span { display: block; margin-top: 12px; color: var(--muted-dark); font-size: 13px; }
+
+    .section { padding: 108px 0; }
+    .section.light { background: var(--light); color: var(--ink); }
+    .section-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(280px,.7fr); gap: 70px; align-items: end; margin-bottom: 52px; }
+    .section-head .lede { justify-self: end; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+    .summary-card { padding: 28px; border-radius: 8px; background: var(--surface-2); }
+    .summary-card .big { display: block; margin-bottom: 18px; font: 600 40px/1 "SF Pro Display", sans-serif; }
+    .summary-card p { color: var(--muted); font-size: 15px; }
+
+    .journey { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1px; background: var(--line-dark); border-radius: 8px; overflow: hidden; }
+    .journey-step { min-height: 240px; padding: 26px; background: var(--white); }
+    .journey-step .num { color: var(--blue); font-size: 12px; font-weight: 600; }
+    .journey-step h3 { margin-top: 44px; font-size: 23px; }
+    .journey-step p { margin-top: 14px; color: var(--muted-dark); font-size: 15px; }
+
+    .coverage-table, .priority-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 8px; }
+    th, td { padding: 15px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    td { font-size: 14px; }
+    .light th, .light td { border-color: var(--line-dark); }
+    .light th { color: var(--muted-dark); }
+    .status { display: inline-block; padding: 4px 9px; border: 1px solid currentColor; border-radius: 980px; font-size: 11px; line-height: 1.2; }
+    .status.pass { color: var(--blue); }
+    .status.fail { color: var(--ink); background: rgba(0,0,0,.06); }
+
+    .finding-group { margin-top: 84px; }
+    .finding-group:first-child { margin-top: 0; }
+    .group-title { display: flex; justify-content: space-between; gap: 30px; align-items: baseline; padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+    .group-title p { color: var(--muted); font-size: 14px; }
+    .finding { display: grid; grid-template-columns: 270px 1fr; gap: 44px; padding: 54px 0; border-bottom: 1px solid var(--line); }
+    .finding-meta { position: sticky; top: 72px; align-self: start; }
+    .finding-id { color: var(--blue-bright); font-size: 12px; font-weight: 600; letter-spacing: .04em; }
+    .severity { display: inline-block; margin-top: 14px; padding: 5px 10px; border: 1px solid rgba(255,255,255,.28); border-radius: 980px; font-size: 11px; text-transform: uppercase; }
+    .finding-url { margin-top: 18px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .finding-body h3 { max-width: 760px; }
+    .finding-body > p { margin-top: 18px; max-width: 820px; color: var(--muted); }
+    .details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 28px; }
+    .detail { padding: 18px; border-radius: 8px; background: var(--surface-2); }
+    .detail b { display: block; margin-bottom: 8px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+    .detail p, .detail ol { color: var(--muted); font-size: 14px; }
+    .detail ol { margin: 0; padding-left: 18px; }
+    .recommendation { margin-top: 12px; padding: 20px; border-left: 3px solid var(--blue); background: rgba(0,113,227,.1); border-radius: 0 8px 8px 0; }
+    .recommendation b { font-size: 12px; text-transform: uppercase; }
+    .recommendation p { margin-top: 6px; color: rgba(255,255,255,.78); font-size: 14px; }
+    figure { margin: 28px 0 0; }
+    figure img { width: 100%; max-height: 740px; object-fit: contain; object-position: top; border-radius: 8px; background: #050505; box-shadow: var(--shadow); }
+    figcaption { margin-top: 10px; color: var(--muted); font-size: 12px; }
+    .evidence-pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+
+    .opportunities { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    .opportunity { padding: 26px; background: var(--white); border-radius: 8px; }
+    .opportunity h3 { font-size: 22px; }
+    .opportunity p { margin-top: 12px; color: var(--muted-dark); font-size: 15px; }
+
+    .limitation { padding: 24px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); }
+    .limitation strong { color: var(--white); }
+    .footer { padding: 74px 0 90px; background: var(--light); color: var(--ink); }
+    .footer-grid { display: flex; justify-content: space-between; align-items: end; gap: 40px; }
+    .footer h2 { max-width: 720px; }
+    .footer p { max-width: 360px; color: var(--muted-dark); font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .score-layout, .section-head, .finding { grid-template-columns: 1fr; }
+      .hero-grid { gap: 44px; }
+      .score-grid { grid-template-columns: repeat(2,1fr); }
+      .summary-grid, .journey { grid-template-columns: repeat(2,1fr); }
+      .finding-meta { position: static; }
+      .nav { display: none; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: min(calc(100% - 28px), var(--max)); }
+      .hero { min-height: auto; padding: 86px 0 70px; }
+      .score-grid, .summary-grid, .journey, .details, .evidence-pair, .opportunities { grid-template-columns: 1fr; }
+      .score-ring { width: 230px; }
+      .section, .score-section { padding: 78px 0; }
+      .finding { gap: 22px; padding: 42px 0; }
+      .coverage-table { display: block; overflow-x: auto; }
+      .footer-grid { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">GreenMint Labs QA Audit</a>
+      <nav class="nav" aria-label="Report sections">
+        <a href="#summary">Summary</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#findings">Findings</a>
+        <a href="#priority">Priorities</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow">Independent end-to-end quality audit · June 29, 2026</p>
+          <h1>Strong visual craft.<br>A broken conversion core.</h1>
+          <p class="lede">GreenMint Labs presents a polished desktop experience, but its primary booking path, every published resource article, and several trust and accessibility foundations fail at the moment a high-value buyer looks for proof or tries to act.</p>
+        </div>
+        <div class="hero-meta" aria-label="Audit facts">
+          <div class="meta-row"><span>Website</span><strong>greenmintlabs.com</strong></div>
+          <div class="meta-row"><span>Reachable pages</span><strong>21</strong></div>
+          <div class="meta-row"><span>Interaction checks</span><strong>70+</strong></div>
+          <div class="meta-row"><span>Evidence captures</span><strong>20</strong></div>
+          <div class="meta-row"><span>Validated findings</span><strong>16</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="score-section dark-text" id="summary">
+      <div class="wrap score-layout">
+        <div class="score-ring" aria-label="Website health score 48 out of 100">
+          <div class="score-value"><b>48</b><span>Website health / 100</span></div>
+        </div>
+        <div class="score-copy">
+          <p class="eyebrow">Executive summary</p>
+          <h2>Leadership should treat the site as conversion-at-risk.</h2>
+          <p class="lede">The interface communicates premium intent and the valid portfolio pages are visually coherent. The customer journey breaks at two of the highest-intent moments: booking a call and reading proof-building content. A prospective enterprise client can admire the presentation, yet cannot complete the primary conversion or validate the company’s expertise through its resource library.</p>
+          <div class="score-grid">
+            <div class="score-card"><b>38</b><span>Functional reliability</span></div>
+            <div class="score-card"><b>64</b><span>UX clarity</span></div>
+            <div class="score-card"><b>34</b><span>Conversion readiness</span></div>
+            <div class="score-card"><b>45</b><span>Trust & credibility</span></div>
+            <div class="score-card"><b>52</b><span>Accessibility</span></div>
+            <div class="score-card"><b>46</b><span>Technical & SEO</span></div>
+            <div class="score-card"><b>86</b><span>Desktop visual quality</span></div>
+            <div class="score-card"><b>72</b><span>Performance observation</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="audit-overview">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Audit at a glance</p><h2 id="audit-overview">What held up—and what did not.</h2></div>
+          <p class="lede">The audit started at the homepage, discovered the full internal graph, exercised real click paths in Chrome, validated form states without creating external submissions, and scrolled every valid page to trigger lazy media.</p>
+        </div>
+        <div class="summary-grid">
+          <article class="summary-card"><span class="big">15</span><h3>Valid content pages</h3><p>Every valid page loaded without horizontal overflow or a broken visible image after real scrolling.</p></article>
+          <article class="summary-card"><span class="big">6</span><h3>Published articles at 404</h3><p>Every resource card fails, including the featured article promoted as new and authoritative.</p></article>
+          <article class="summary-card"><span class="big">1</span><h3>Primary conversion blocked</h3><p>The booking widget alternates between a third-party 404 and “Something went wrong,” while its fallback CTA loops to itself.</p></article>
+          <article class="summary-card"><span class="big">0</span><h3>Broken visible images</h3><p>Lazy-loaded imagery completed successfully after page-by-page scrolling across all valid routes.</p></article>
+          <article class="summary-card"><span class="big">0</span><h3>Legal or privacy links</h3><p>Email collection and analytics are present without a visible privacy, cookie, or terms destination.</p></article>
+          <article class="summary-card"><span class="big">3</span><h3>Missing main landmarks</h3><p>Homepage, About, and Contact omit a programmatic main region; no audited page exposes a skip link.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light dark-text" aria-labelledby="client-journey">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Client experience review</p><h2 id="client-journey">The buyer journey starts well, then loses confidence.</h2></div>
+          <p class="lede">The core problem is not visual polish. It is the gap between the confidence of the presentation and the reliability of the proof and conversion layers.</p>
+        </div>
+        <div class="journey">
+          <article class="journey-step"><span class="num">01 · First impression</span><h3>Premium and focused</h3><p>Dark cinematic art direction, strong hierarchy, and clear hero CTAs create a credible initial impression.</p></article>
+          <article class="journey-step"><span class="num">02 · Offer evaluation</span><h3>Positioning fragments</h3><p>AI operations, app development, digital products, and a “Design Team” compete to define what GreenMint actually sells.</p></article>
+          <article class="journey-step"><span class="num">03 · Proof</span><h3>Evidence collapses</h3><p>All articles 404, outcomes are mostly qualitative, and major claims lack linked methodology or attributable evidence.</p></article>
+          <article class="journey-step"><span class="num">04 · Conversion</span><h3>Action is blocked</h3><p>The dedicated booking experience cannot book. The contact form remains a viable route, but it is not offered as the booking fallback.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="coverage" aria-labelledby="coverage-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Coverage</p><h2 id="coverage-title">Every reachable internal route was visited.</h2></div>
+          <p class="lede">Global header and footer links, homepage CTAs, all portfolio cards, all resource cards, filters, custom form controls, newsletter validation, project previews, social links, anchor navigation, and booking fallback behavior were exercised.</p>
+        </div>
+        <table class="coverage-table">
+          <thead><tr><th>Route group</th><th>Pages</th><th>Result</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>Core marketing</td><td>/, /about, /solutions, /capabilities</td><td><span class="status pass">Loaded</span></td><td>Strong desktop rendering; positioning and semantic gaps remain.</td></tr>
+            <tr><td>Conversion</td><td>/contact, /book-call</td><td><span class="status fail">At risk</span></td><td>Contact validation responds; booking cannot complete.</td></tr>
+            <tr><td>Portfolio</td><td>/projects + 7 case studies</td><td><span class="status pass">7/7 load</span></td><td>All cards open; one external preview is a dead self-link.</td></tr>
+            <tr><td>Resources</td><td>/resources + 6 articles</td><td><span class="status fail">6/6 fail</span></td><td>Index renders; every article destination returns the default 404.</td></tr>
+            <tr><td>Crawlability</td><td>/robots.txt, /sitemap.xml</td><td><span class="status fail">Missing</span></td><td>Both return the site’s default 404 page.</td></tr>
+            <tr><td>External destinations</td><td>7 project previews + LinkedIn + Instagram</td><td><span class="status pass">8/9 valid</span></td><td>Glamex preview opens the same case study in a new tab.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section" id="findings" aria-labelledby="findings-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Single source of truth</p><h2 id="findings-title">Validated finding register.</h2></div>
+          <p class="lede">Each issue appears once. Categories are intentionally consolidated so leadership can scan impact without reading the same defect in multiple sections.</p>
+        </div>
+
+        <div class="finding-group">
+          <div class="group-title"><h3>Functional bugs</h3><p>4 findings</p></div>
+
+          <article class="finding" id="gm-001">
+            <aside class="finding-meta"><span class="finding-id">GM-001</span><br><span class="severity">Critical · P0</span><p class="finding-url">greenmintlabs.com/book-call</p></aside>
+            <div class="finding-body">
+              <h3>The primary booking experience is unusable.</h3>
+              <p>The embedded scheduler renders a third-party 404 or a generic “Something went wrong” state. Console review captured repeated React errors #418, #423, and #425 from cal.greenmintlabs.com. The lower “Book a consultation” fallback points back to the same broken page.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open the homepage.</li><li>Click “Book a discovery call.”</li><li>Wait for the scheduler region.</li><li>Click the lower fallback CTA.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Available dates, time selection, and a resilient alternate contact path.<br><strong>Actual:</strong> 404/runtime error; fallback self-loops.</p></div>
+                <div class="detail"><b>Business impact</b><p>Highest-intent prospects cannot convert. The failure is visible inside a premium page and directly undermines technical credibility.</p></div>
+                <div class="detail"><b>Trust impact</b><p>A company selling automation and dependable systems appears unable to maintain its own lead-generation infrastructure.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Restore the booking event URL and validate the embed in production. Add error monitoring, a visible “Email us” or contact-form fallback, and an automated smoke test that confirms date slots render—not merely that the page responds.</p></div>
+              <div class="evidence-pair">
+                <figure><img src="qa-evidence-2026-06-29/01-book-call-full.png" alt="Book a call page showing an embedded 404 error"><figcaption>Evidence: the booking region displays an embedded 404.</figcaption></figure>
+                <figure><img src="qa-evidence-2026-06-29/21-booking-runtime-error.png" alt="Book a call page after the booking widget enters a runtime error state"><figcaption>Evidence: subsequent widget state reports “Something went wrong.”</figcaption></figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-002">
+            <aside class="finding-meta"><span class="finding-id">GM-002</span><br><span class="severity">Critical · P0</span><p class="finding-url">greenmintlabs.com/resources/*</p></aside>
+            <div class="finding-body">
+              <h3>Every published resource card leads to a 404.</h3>
+              <p>All six article destinations were clicked and independently verified: efficiency-x-automation, revenue-grows-costs-dont, future-of-ai-design, user-centric-product-strategy, scaling-nextjs-apps, and sustainable-tech.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open /resources.</li><li>Click any featured or category article card.</li><li>Observe the default Next.js 404 page.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Article detail with navigation, metadata, and a return path.<br><strong>Actual:</strong> A bare 404 with no site navigation.</p></div>
+                <div class="detail"><b>Business impact</b><p>The entire thought-leadership funnel is non-functional, wasting acquisition traffic and preventing prospects from validating expertise.</p></div>
+                <div class="detail"><b>Trust impact</b><p>“NEW” and future-dated editorial content creates an especially strong mismatch when every destination is missing.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Publish the six routes or remove their cards until content exists. Add build-time route validation and a production link crawler that fails deployment when an editorial card resolves to 404.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/02-resource-article-full.png" alt="Resource article destination showing a bare 404 page"><figcaption>Evidence: representative result; the same outcome was validated for all six article paths.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-003">
+            <aside class="finding-meta"><span class="finding-id">GM-003</span><br><span class="severity">High · P1</span><p class="finding-url">greenmintlabs.com/projects/glamex</p></aside>
+            <div class="finding-body">
+              <h3>The Glamex “Preview site” CTA is a dead self-link.</h3>
+              <p>The CTA uses <code>href="#"</code> with a new-tab target. Clicking it opens the same GreenMint case study in another tab instead of a live product or an explanatory unavailable state.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open the Glamex case study.</li><li>Click “Preview site.”</li><li>Observe a duplicate Glamex case-study tab.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Live preview, app-store listing, prototype, or no CTA.<br><strong>Actual:</strong> Duplicate current page.</p></div>
+                <div class="detail"><b>Business impact</b><p>A proof CTA becomes friction and signals that portfolio hygiene is incomplete.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Prospects may infer that the showcased product is unavailable or the case study is synthetic.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Replace the placeholder with a verified destination. If the product is private, change the CTA to a truthful status such as “Private launch” and offer screenshots or a demo request.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/19-glamex-dead-preview.png" alt="Glamex case study hero with Preview site button"><figcaption>Evidence: the visible preview CTA resolves to “#” and opens the same page.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-004">
+            <aside class="finding-meta"><span class="finding-id">GM-004</span><br><span class="severity">Medium · P2</span><p class="finding-url">greenmintlabs.com/projects</p></aside>
+            <div class="finding-body">
+              <h3>The E-commerce filter produces an unexplained empty state.</h3>
+              <p>The filter is selectable and becomes visually active, but the portfolio grid disappears without copy, reset control, or explanation. The selected state is also not exposed through <code>aria-pressed</code> or <code>aria-selected</code>.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open Portfolio.</li><li>Select “E-commerce.”</li><li>Observe the blank space before the CTA block.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Matching work or a useful “No projects yet” state with reset/contact action.<br><strong>Actual:</strong> Silent removal of all cards.</p></div>
+                <div class="detail"><b>Business impact</b><p>E-commerce prospects can read the blank result as lack of experience or a rendering defect.</p></div>
+                <div class="detail"><b>Trust impact</b><p>An offered category implies available proof; an empty result creates doubt.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Remove the filter until a project exists, or provide a clear empty state with “Show all work” and “Discuss an e-commerce project” actions. Add programmatic pressed state.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/14-projects-empty-ecommerce.png" alt="Portfolio with E-commerce selected and no cards or empty-state message"><figcaption>Evidence: the active category leaves the grid blank.</figcaption></figure>
+            </div>
+          </article>
+        </div>
+
+        <div class="finding-group">
+          <div class="group-title"><h3>UX findings & trust and credibility assessment</h3><p>4 findings</p></div>
+
+          <article class="finding" id="gm-005">
+            <aside class="finding-meta"><span class="finding-id">GM-005</span><br><span class="severity">High · P1</span><p class="finding-url">Homepage, About, Solutions, Capabilities</p></aside>
+            <div class="finding-body">
+              <h3>The company’s core positioning changes from page to page.</h3>
+              <p>The homepage sells “AI-powered operations”; About calls GreenMint an app development agency; Solutions leads with design-first digital products; Capabilities introduces the “Greenmint Design Team.” These are adjacent capabilities, but the site does not connect them into one commercial narrative.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Read each page hero in sequence.</li><li>Answer “What is GreenMint’s primary offer?”</li><li>Compare the audience, promise, and service language.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> One clear positioning hierarchy with supporting offers.<br><strong>Actual:</strong> Four competing identities.</p></div>
+                <div class="detail"><b>Business impact</b><p>Enterprise buyers cannot quickly determine fit, which weakens qualification and makes referrals harder.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Inconsistent identity can look like multiple templates or a recent pivot that has not been completed.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Choose a primary category and outcome statement. Reframe app, product, design, and AI capabilities as a clear service architecture beneath that promise, then align titles, CTAs, case studies, and footer copy.</p></div>
+              <div class="evidence-pair">
+                <figure><img src="qa-evidence-2026-06-29/03-home-full.png" alt="Homepage presenting AI-powered operations"><figcaption>Homepage: AI operations company.</figcaption></figure>
+                <figure><img src="qa-evidence-2026-06-29/04-about-full.png" alt="About page presenting an app development agency"><figcaption>About: app development agency.</figcaption></figure>
+              </div>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-006">
+            <aside class="finding-meta"><span class="finding-id">GM-006</span><br><span class="severity">High · P1</span><p class="finding-url">Homepage, About, Resources</p></aside>
+            <div class="finding-body">
+              <h3>Headline proof claims are presented without attributable evidence.</h3>
+              <p>The site presents 60–80% cost reduction, 99.9% success, 1,248 completed tasks, “Join 50,000+ professionals,” and logos described as “partners.” No methodology, customer attribution, testimonial, source, or linked case outcome explains the claims.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Review homepage metrics.</li><li>Review the About partner carousel.</li><li>Review newsletter subscriber claims.</li><li>Look for citations or named evidence.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Attributed results, method notes, or linked proof.<br><strong>Actual:</strong> High-specificity numbers without supporting context.</p></div>
+                <div class="detail"><b>Business impact</b><p>Unsubstantiated specificity can reduce conversion among sophisticated buyers who perform diligence.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Technology vendor logos labeled as partners can be interpreted as formal commercial relationships.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Attach each metric to a named or anonymized case, sample period, baseline, and measurement method. Rename technology logos to “Platforms we build with” unless formal partner status is verifiable.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/03-home-full.png" alt="Homepage displaying operational performance metrics"><figcaption>Evidence: specific performance claims appear without methodology or attribution.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-007">
+            <aside class="finding-meta"><span class="finding-id">GM-007</span><br><span class="severity">High · P1</span><p class="finding-url">Sitewide footer and /contact</p></aside>
+            <div class="finding-body">
+              <h3>Lead collection lacks visible legal context and direct contact details.</h3>
+              <p>The site collects newsletter and project data and loads Google Analytics, yet exposes no privacy, terms, cookie, or legal link. No email, telephone, office address, or mailto/tel path appears anywhere in the crawled site.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open Contact and the sitewide footer.</li><li>Inspect newsletter and project forms.</li><li>Look for privacy text and direct contact channels.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Privacy context beside data capture plus verifiable company contact information.<br><strong>Actual:</strong> Forms and social links only.</p></div>
+                <div class="detail"><b>Business impact</b><p>Enterprise prospects often require a direct channel and legal identity before sharing project information.</p></div>
+                <div class="detail"><b>Trust impact</b><p>The absence of basic company and data-handling information makes the operation feel less established.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Add privacy and terms destinations, concise consent/data-use copy near forms, and a monitored business email plus company location or legal entity details. Review analytics consent for target markets.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/09-contact-full.png" alt="Contact page and footer without direct contact or legal links"><figcaption>Evidence: the only contact route is a form; the footer omits privacy, terms, and direct channels.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-008">
+            <aside class="finding-meta"><span class="finding-id">GM-008</span><br><span class="severity">Medium · P2</span><p class="finding-url">greenmintlabs.com/contact</p></aside>
+            <div class="finding-body">
+              <h3>The contact journey front-loads qualification and provides generic errors.</h3>
+              <p>Visitors must choose a service hierarchy and budget before free-text information is accepted. Empty submission first shows only “Please select a service type and budget range”; after those choices it shows “Please fill in all required fields” without field-level guidance.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Submit the empty contact form.</li><li>Select a service and budget.</li><li>Submit again with text fields empty.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Field-level, accessible guidance with a low-friction alternate path.<br><strong>Actual:</strong> Sequential generic banners.</p></div>
+                <div class="detail"><b>Business impact</b><p>Buyers who are unsure of service taxonomy or budget can abandon before explaining the opportunity.</p></div>
+                <div class="detail"><b>Trust impact</b><p>“Satisfaction guarantee” is prominent, while operational contact details and precise validation guidance are absent.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Allow “Not sure yet,” make budget optional or explain why it is requested, place errors beside fields, preserve entered values, and offer a direct email fallback.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/12-contact-validation.png" alt="Contact form after required-field validation"><figcaption>Evidence: validation is summarized generically above the form.</figcaption></figure>
+            </div>
+          </article>
+        </div>
+
+        <div class="finding-group">
+          <div class="group-title"><h3>Accessibility findings</h3><p>3 findings</p></div>
+
+          <article class="finding" id="gm-009">
+            <aside class="finding-meta"><span class="finding-id">GM-009</span><br><span class="severity">High · P1</span><p class="finding-url">greenmintlabs.com/contact</p></aside>
+            <div class="finding-body">
+              <h3>Contact form semantics do not communicate labels, required state, or errors.</h3>
+              <p>Visible text labels are not associated with inputs; the text fields are not programmatically required; error state does not set <code>aria-invalid</code> or <code>aria-describedby</code>; the message is not an alert/live region. Budget buttons expose no pressed state and the service trigger exposes no expanded state.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Inspect the form with accessibility semantics.</li><li>Submit incomplete values.</li><li>Check control and error attributes.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Associated labels, required/invalid state, described errors, and selected-state semantics.<br><strong>Actual:</strong> Placeholder-based names and visual-only state.</p></div>
+                <div class="detail"><b>Business impact</b><p>Assistive-technology users face extra effort at the only working lead path.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Accessibility gaps conflict with claims of user-first product design.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Use real <code>label</code>/<code>for</code> associations, native required attributes, per-field error IDs, <code>aria-invalid</code>, an error summary that receives focus, and <code>aria-pressed</code>/<code>aria-expanded</code> on custom controls.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/12-contact-validation.png" alt="Contact form showing generic validation state"><figcaption>Evidence: required and invalid states are visible but not programmatically tied to fields.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-010">
+            <aside class="finding-meta"><span class="finding-id">GM-010</span><br><span class="severity">Medium · P2</span><p class="finding-url">Homepage, About, Contact, sitewide navigation</p></aside>
+            <div class="finding-body">
+              <h3>Core document landmarks and bypass navigation are incomplete.</h3>
+              <p>Homepage, About, and Contact have no <code>main</code> landmark. None of the 15 valid pages exposes a skip link. Both desktop and mobile navigation elements are present without accessible labels. About also renders two visible H1 headings.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Inspect page landmarks and heading levels.</li><li>Press Tab from the top of each page.</li><li>Look for a bypass link and a single main region.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> One main landmark, labeled navigation, skip-to-content, logical H1 hierarchy.<br><strong>Actual:</strong> Inconsistent landmarks and no bypass path.</p></div>
+                <div class="detail"><b>Business impact</b><p>Keyboard and screen-reader navigation becomes slower across very long pages.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Semantic gaps are material for enterprise accessibility reviews.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Wrap primary content in a single <code>main</code>, add a visible-on-focus skip link, label primary/mobile/footer navigation, and change “What makes us different” on About to H2.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/04-about-full.png" alt="About page with two large page-level headings"><figcaption>Evidence: About includes two visible H1s and no bypass navigation.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-011">
+            <aside class="finding-meta"><span class="finding-id">GM-011</span><br><span class="severity">Medium · P2</span><p class="finding-url">Sitewide interactive controls</p></aside>
+            <div class="finding-body">
+              <h3>Keyboard focus relies on a faint browser-default outline.</h3>
+              <p>Sequential keyboard testing reached the global navigation and CTAs in logical order, which is positive. The computed focus indicator is a 1px semi-transparent auto outline against a dark, visually dense interface; filter and selection states also remain visually driven.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open the homepage.</li><li>Press Tab through navigation and CTAs.</li><li>Observe the focused element on dark backgrounds.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> A consistent, high-contrast focus ring at least 2px thick.<br><strong>Actual:</strong> Subtle browser default.</p></div>
+                <div class="detail"><b>Business impact</b><p>Keyboard users can lose position, especially on long pages with repeated dark cards.</p></div>
+                <div class="detail"><b>Trust impact</b><p>A bespoke premium interface should not expose an unstyled accessibility fallback.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Implement a shared <code>:focus-visible</code> treatment using a 2–3px high-contrast ring with offset, and verify it on every dark and light surface.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/17-focus-indicator.png" alt="Homepage navigation with a subtle keyboard focus indicator"><figcaption>Evidence: the first focus target uses the faint browser-default outline.</figcaption></figure>
+            </div>
+          </article>
+        </div>
+
+        <div class="finding-group">
+          <div class="group-title"><h3>Technical & SEO issues</h3><p>3 findings</p></div>
+
+          <article class="finding" id="gm-012">
+            <aside class="finding-meta"><span class="finding-id">GM-012</span><br><span class="severity">High · P1</span><p class="finding-url">/robots.txt, /sitemap.xml, all audited pages</p></aside>
+            <div class="finding-body">
+              <h3>Crawlability foundations are missing.</h3>
+              <p>Both robots.txt and sitemap.xml return the default 404. No audited page exposes a canonical URL. This leaves search engines without the site’s intended route inventory or preferred URL signals.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open /robots.txt.</li><li>Open /sitemap.xml.</li><li>Inspect canonical metadata on core pages.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Valid crawl directives, XML sitemap, and canonical links.<br><strong>Actual:</strong> Two 404s and empty canonical metadata.</p></div>
+                <div class="detail"><b>Business impact</b><p>Discovery, indexing control, and recovery of the resource library are harder than necessary.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Missing basics weaken technical diligence for a development agency.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Generate robots.txt and sitemap.xml from production routes, exclude broken article routes until restored, add self-referential canonicals, and monitor both endpoints.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/16-sitemap-404.png" alt="Sitemap XML URL showing a 404 page"><figcaption>Evidence: sitemap.xml returns the default 404; robots.txt behaves the same way.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-013">
+            <aside class="finding-meta"><span class="finding-id">GM-013</span><br><span class="severity">Medium · P2</span><p class="finding-url">About, Solutions, Book Call, Resources</p></aside>
+            <div class="finding-body">
+              <h3>Key pages reuse generic or mismatched metadata.</h3>
+              <p>About, Solutions, and Book Call all use the generic title “Greenmint Labs” and description “Build your next project with Greenmint Labs.” Resources has a specific page title and description but generic GreenMint Open Graph title/description. Brand capitalization also varies between Greenmint and GreenMint.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Inspect title, description, and Open Graph metadata.</li><li>Compare it with each page’s visible H1 and purpose.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Unique, intent-aligned search and share metadata.<br><strong>Actual:</strong> Generic duplication and OG mismatch.</p></div>
+                <div class="detail"><b>Business impact</b><p>Search snippets and shared links communicate less relevance and weaken qualified click-through.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Inconsistent capitalization and templated metadata suggest incomplete publishing QA.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Write unique titles and descriptions for every core route, align OG/Twitter fields, standardize “GreenMint Labs,” and add article-specific social cards when resources return.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/08-resources-full.png" alt="Resources page whose social metadata remains generic"><figcaption>Evidence page: visible editorial positioning is not reflected in its generic Open Graph metadata.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-014">
+            <aside class="finding-meta"><span class="finding-id">GM-014</span><br><span class="severity">Low · P3</span><p class="finding-url">All 15 valid pages</p></aside>
+            <div class="finding-body">
+              <h3>Duplicate SVG IDs are repeated across every valid page.</h3>
+              <p>Three clip-path IDs—clip0_44_6274, clip0_44_6279, and clip1_44_6279—occur more than once in each document. Duplicate IDs are invalid and can cause one inline SVG to reference another icon’s clipping definition.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Inspect all elements with an id.</li><li>Group duplicate values.</li><li>Repeat on any valid route.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Unique IDs within each document.<br><strong>Actual:</strong> The same clip IDs repeat sitewide.</p></div>
+                <div class="detail"><b>Business impact</b><p>Creates fragile rendering behavior and makes future component reuse less predictable.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Low immediate visibility, but it is a preventable code-quality defect.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Prefix inline SVG IDs per component instance or replace embedded clip IDs with reusable external assets.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/03-home-full.png" alt="Homepage containing repeated inline SVG identifiers"><figcaption>Evidence page: duplicate IDs were detected in the live DOM across every valid route.</figcaption></figure>
+            </div>
+          </article>
+        </div>
+
+        <div class="finding-group">
+          <div class="group-title"><h3>UI findings, content & performance observations</h3><p>2 findings</p></div>
+
+          <article class="finding" id="gm-015">
+            <aside class="finding-meta"><span class="finding-id">GM-015</span><br><span class="severity">Medium · P2</span><p class="finding-url">greenmintlabs.com/projects/tajdeed</p></aside>
+            <div class="finding-body">
+              <h3>Published case-study copy contains joined words and sentences.</h3>
+              <p>The Tajdeed merchant-app paragraph begins “OptimizedThe” and later contains “ease.The design.” These defects sit inside proof content that is meant to demonstrate execution quality.</p>
+              <div class="details">
+                <div class="detail"><b>Reproduction</b><ol><li>Open the Tajdeed case study.</li><li>Scroll to Merchant App Experience.</li><li>Read the first paragraph.</li></ol></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Editorially clean case-study narrative.<br><strong>Actual:</strong> Missing spaces and an unexplained “Optimized” fragment.</p></div>
+                <div class="detail"><b>Business impact</b><p>Small errors are disproportionately damaging in portfolio proof used to justify premium delivery.</p></div>
+                <div class="detail"><b>Trust impact</b><p>Signals that production copy did not receive a final human QA pass.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Correct the paragraph and add editorial linting or a publishing checklist covering spelling, spacing, heading hierarchy, link targets, metadata, and outcome evidence.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/18-tajdeed-copy-typo.png" alt="Tajdeed case study showing the OptimizedThe copy defect"><figcaption>Evidence: the joined text is visible at the start of the merchant-app paragraph.</figcaption></figure>
+            </div>
+          </article>
+
+          <article class="finding" id="gm-016">
+            <aside class="finding-meta"><span class="finding-id">GM-016</span><br><span class="severity">Low · P3</span><p class="finding-url">greenmintlabs.com</p></aside>
+            <div class="finding-body">
+              <h3>The homepage carries a broad asset and font footprint.</h3>
+              <p>A clean Chrome tab observed 78 loaded assets after scrolling: 19 scripts, 9 font files, 20 images, 29 other resources, and 46 inline SVGs. DOM content became ready in roughly 500ms on the audited connection, and no homepage console error was observed, so this is an optimization opportunity—not a measured outage.</p>
+              <div class="details">
+                <div class="detail"><b>Observation</b><p>All nine Helvetica Neue variants are exposed, with many JavaScript chunks and prefetch resources on an 8,535px homepage.</p></div>
+                <div class="detail"><b>Expected vs actual</b><p><strong>Expected:</strong> Critical weights and scripts prioritized; optional assets deferred.<br><strong>Actual:</strong> Broad resource surface despite a visually simple system.</p></div>
+                <div class="detail"><b>Business impact</b><p>Payload complexity raises risk on slower mobile networks and increases regression surface.</p></div>
+                <div class="detail"><b>Positive finding</b><p>No visible broken image remained after lazy-load scrolling, and desktop navigation stayed responsive during testing.</p></div>
+              </div>
+              <div class="recommendation"><b>Practical fix</b><p>Measure cold-load Core Web Vitals in production, subset fonts to used glyphs/weights, audit JavaScript coverage, and confirm route prefetch behavior is intentional.</p></div>
+              <figure><img src="qa-evidence-2026-06-29/03-home-full.png" alt="Long GreenMint Labs homepage after all lazy media loaded"><figcaption>Evidence page: the complete 8,535px homepage after scrolling and lazy-load verification.</figcaption></figure>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light dark-text" aria-labelledby="conversion-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Conversion opportunities</p><h2 id="conversion-title">Turn the premium presentation into a dependable buying path.</h2></div>
+          <p class="lede">These are outcome-focused moves derived from the finding register, sequenced around restoring revenue capture and buyer confidence.</p>
+        </div>
+        <div class="opportunities">
+          <article class="opportunity"><h3>Make booking resilient</h3><p>Keep the scheduler, but pair it with a direct email/contact fallback and a production slot-render smoke test.</p></article>
+          <article class="opportunity"><h3>Unify the commercial story</h3><p>Lead with one outcome category, then present AI systems, products, design, and engineering as a coherent capability stack.</p></article>
+          <article class="opportunity"><h3>Convert claims into proof</h3><p>Attach named outcomes, baselines, methods, testimonials, and live demonstrations to the metrics already on the site.</p></article>
+          <article class="opportunity"><h3>Reduce contact friction</h3><p>Add “Not sure” choices, make budget less confrontational, provide field-level help, and expose direct contact details.</p></article>
+          <article class="opportunity"><h3>Restore the content funnel</h3><p>Publish or remove every article card, then connect relevant resources to case studies and service pages.</p></article>
+          <article class="opportunity"><h3>Complete enterprise trust basics</h3><p>Add legal identity, privacy/terms, security detail, accessibility commitment, and data-use context.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="priority" aria-labelledby="priority-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div><p class="eyebrow">Prioritized issue list</p><h2 id="priority-title">Fix in this order.</h2></div>
+          <p class="lede">Priority reflects user impact, conversion risk, and credibility—not estimated implementation effort.</p>
+        </div>
+        <table class="priority-table">
+          <thead><tr><th>Order</th><th>Finding</th><th>Priority</th><th>Leadership outcome</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><a href="#gm-001">GM-001 · Booking unusable</a></td><td>P0</td><td>Restore the primary lead path and protect high-intent demand.</td></tr>
+            <tr><td>2</td><td><a href="#gm-002">GM-002 · Six resource 404s</a></td><td>P0</td><td>Recover the expertise and acquisition funnel.</td></tr>
+            <tr><td>3</td><td><a href="#gm-003">GM-003 · Dead Glamex preview</a></td><td>P1</td><td>Remove a visible portfolio credibility break.</td></tr>
+            <tr><td>4</td><td><a href="#gm-005">GM-005 · Fragmented positioning</a></td><td>P1</td><td>Make qualification and differentiation immediate.</td></tr>
+            <tr><td>5</td><td><a href="#gm-006">GM-006 · Unsupported proof claims</a></td><td>P1</td><td>Make premium claims defensible in buyer diligence.</td></tr>
+            <tr><td>6</td><td><a href="#gm-007">GM-007 · Missing legal/direct contact</a></td><td>P1</td><td>Establish enterprise-grade transparency around data and identity.</td></tr>
+            <tr><td>7</td><td><a href="#gm-009">GM-009 · Contact form semantics</a></td><td>P1</td><td>Keep the working lead path usable for more prospects.</td></tr>
+            <tr><td>8</td><td><a href="#gm-012">GM-012 · Crawlability foundations</a></td><td>P1</td><td>Give search engines a stable route and canonical model.</td></tr>
+            <tr><td>9</td><td><a href="#gm-004">GM-004 · Empty portfolio filter</a>, <a href="#gm-008">GM-008 · Form friction</a>, <a href="#gm-010">GM-010 · Landmarks</a>, <a href="#gm-011">GM-011 · Focus</a>, <a href="#gm-013">GM-013 · Metadata</a>, <a href="#gm-015">GM-015 · Copy QA</a></td><td>P2</td><td>Remove avoidable friction and quality inconsistencies.</td></tr>
+            <tr><td>10</td><td><a href="#gm-014">GM-014 · Duplicate IDs</a>, <a href="#gm-016">GM-016 · Asset complexity</a></td><td>P3</td><td>Improve engineering hygiene and reduce regression surface.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="limitation" style="margin-top:38px">
+          <strong>Audit boundary:</strong> All reachable desktop routes and non-destructive interaction states were tested in the requested Chrome session. Successful contact/newsletter submission was not executed because it would create real external records. Chrome did not expose a viewport override, and a fixed-width harness was blocked by browser security policy; therefore phone-sized visual rendering and touch behavior remain a focused follow-up check. Desktop screenshots were captured at approximately 1512 CSS pixels wide. No implementation timelines or effort estimates are included.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-grid">
+      <div><p class="eyebrow">GreenMint Labs QA Audit</p><h2>Quality is the product before the product.</h2></div>
+      <p>Prepared for Siddika and GreenMint Labs leadership. Evidence reflects the live production site observed on June 29, 2026 (Asia/Kolkata).</p>
+    </div>
+  </footer>
+</body>
+</html>
